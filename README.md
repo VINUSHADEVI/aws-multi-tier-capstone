@@ -1,119 +1,190 @@
-# Multi-Tier Web Application on AWS
+Multi-Tier Web Application on AWS
 
-## Project Overview
+1. Project Overview
 
-This project demonstrates a multi-tier web application hosted on AWS. The application uses a Flask-based web server to display student information stored in an Amazon RDS database.
+This project is a student portal built as an AWS capstone project. It allows users to view student information stored in a database through a web application.
 
-The infrastructure is designed to separate the web application and database layers, manage database credentials securely, and provide monitoring and logging.
+The goal is to deploy a web application on AWS with separate application and database layers, controlled network access, secure handling of database credentials, and monitoring.
 
-## Features
+2. Features and User Workflow
 
-- Flask web application
-- Student directory backed by Amazon RDS
-- Application health-check endpoint
-- Application Load Balancer for incoming HTTP requests
-- EC2 Auto Scaling Group attached to the load balancer
-- Database credentials retrieved from AWS Secrets Manager
-- Encrypted database connections using TLS
-- CloudWatch dashboard, alarms, and application logs
-- SNS email notifications for configured alarms
+The application provides the following features:
 
-## Architecture
+* A Student Portal home page
+* A student directory retrieved from the database
+* A health-check endpoint
+* An Application Load Balancer to route incoming requests
+* EC2 instances to run the Flask application
+* An Auto Scaling Group connected to the load balancer
+* Amazon RDS to store student information
+* AWS Secrets Manager to retrieve database credentials
+* CloudWatch monitoring, alarms, and application logs
+* SNS email notifications for configured alarms
 
-**Request flow:**
+User Workflow
 
-1. A user accesses the application through the Application Load Balancer.
-2. The load balancer forwards the request to a healthy EC2 application instance.
-3. The Flask application retrieves student information from Amazon RDS.
-4. Database credentials are retrieved from AWS Secrets Manager.
-5. CloudWatch collects application logs and monitors configured metrics. CloudWatch alarms can send notifications through Amazon SNS.
+1. A user opens the application through the Application Load Balancer.
+2. The load balancer forwards the request to a healthy application instance.
+3. The Flask application processes the request.
+4. For student information, the application connects to Amazon RDS and retrieves the records.
+5. The application returns the result to the user.
 
-The application and database are deployed in private subnets. The load balancer provides the entry point to the application.
+3. Architecture and Request Flow
 
-## AWS Services Used
+The application is deployed in the AWS Mumbai Region (ap-south-1).
 
-| AWS Service | Purpose |
-|---|---|
-| Amazon VPC | Provides the project’s network environment |
-| Amazon EC2 | Hosts the Flask application |
-| Application Load Balancer | Distributes incoming requests to application instances |
-| EC2 Auto Scaling | Maintains the configured application instance capacity |
-| Amazon RDS | Stores student records |
-| AWS Secrets Manager | Stores and supplies database credentials |
-| Amazon CloudWatch | Provides monitoring, dashboards, alarms, and application logs |
-| Amazon SNS | Sends alarm notifications by email |
-| Amazon S3 | Stores project-related AWS artifacts |
+The architecture separates the application and database layers. The Application Load Balancer receives application requests and forwards them to EC2 application instances. The Flask application connects to Amazon RDS to retrieve student information.
 
-## Application Endpoints
+The application retrieves database credentials from AWS Secrets Manager and uses TLS when connecting to the database.
 
-| Endpoint | Purpose |
-|---|---|
-| `/` | Displays the Student Portal |
-| `/health` | Returns the application health status |
-| `/students` | Returns student directory information |
+CloudWatch is used to monitor selected AWS metrics and collect application logs. CloudWatch alarms can send notifications through Amazon SNS.
 
-## Security
+The architecture diagram will be included at:
 
-- The application and database use separate network layers.
-- Security groups control traffic between the load balancer, application instances, and database.
-- Database credentials are retrieved from AWS Secrets Manager rather than stored directly in the application code.
-- The application connects to the database using TLS.
-- Application logs are sent to Amazon CloudWatch Logs.
+infrastructure/architecture-diagram.png
 
-**Note:** Do not commit passwords, secret values, private keys, or other credentials to this repository.
+4. AWS Services Used
 
-## Monitoring and Logging
+AWS Service	Purpose
+Amazon VPC	Provides the network environment for the application
+Amazon EC2	Runs the Flask web application
+Application Load Balancer	Receives requests and forwards them to healthy application instances
+EC2 Auto Scaling	Manages the configured application instance capacity
+Amazon RDS	Stores student information
+AWS Secrets Manager	Stores and supplies database credentials
+Amazon CloudWatch	Provides metrics, dashboards, alarms, and application logs
+Amazon SNS	Sends email notifications for configured alarms
+Amazon S3	Stores project-related AWS artifacts
 
-The project includes a CloudWatch dashboard with application and infrastructure metrics.
+5. Application Endpoints
 
-Configured alarms include:
+Endpoint	Purpose
+/	Displays the Student Portal
+/health	Returns the application health status
+/students	Returns student directory information
 
-- High EC2 CPU utilization
-- High RDS database connections
-- Application Load Balancer 5xx errors
+6. Prerequisites
 
-Alarm notifications are configured through Amazon SNS. Application logs are delivered to the CloudWatch log group:
+The following are required to deploy or maintain the application:
 
-`/capstone/application`
+* An AWS account with access to the required services
+* The project’s VPC, subnets, route tables, and security groups
+* An EC2 instance with Python and the required application packages
+* An Amazon RDS database containing the application database and student records
+* A database secret stored in AWS Secrets Manager
+* An EC2 IAM role with the required permissions to access the secret
+* The database TLS certificate available on the EC2 instance
+* The application code and requirements.txt file
 
-## Deployment Overview
+The AWS resources and configuration must be set up before the application can run.
 
-The application is hosted on Amazon EC2 and is managed by a systemd service.
+7. Deployment Instructions
 
-The deployment requires:
+The application is hosted on EC2 and managed by a systemd service.
 
-- An AWS account with access to the services listed above
-- The project’s VPC, subnets, security groups, and load balancer
-- An EC2 instance with the required application dependencies
-- An Amazon RDS database and database credentials stored in Secrets Manager
-- The required database TLS certificate on the EC2 instance
-- An appropriate EC2 IAM role for accessing AWS services
+The deployment process is:
 
-The application configuration must be adjusted for the deployment environment. Do not publish secret values in this repository.
+1. Create or use the required VPC, subnets, and security groups.
+2. Configure the Amazon RDS database and prepare the application database.
+3. Store the database credentials in AWS Secrets Manager.
+4. Attach an appropriate IAM role to the EC2 application instance.
+5. Place the application code and required TLS certificate on the EC2 instance.
+6. Install the Python packages listed in requirements.txt.
+7. Configure the application to use the correct database endpoint, database name, and secret.
+8. Start or restart the application’s systemd service.
+9. Verify the application through the Application Load Balancer and check the health endpoint.
 
-## Validation
+The exact resource configuration depends on the AWS environment. Do not place real passwords or secret values in this repository.
 
-The following items have been verified during the project:
+8. Configuration
 
-- The application is accessible through the load balancer.
-- The application health endpoint responds.
-- The student directory is connected to the database.
-- The application produces logs in CloudWatch Logs.
-- The configured CloudWatch alarms and SNS email subscription are in place.
-- The Auto Scaling Group is attached to the load balancer’s target group, with healthy targets observed.
+The application requires database connection information and access to the database secret.
 
-A controlled scaling demonstration and CloudFront deployment are not included in the completed project scope.
+Database credentials are retrieved from AWS Secrets Manager. The application also requires the database endpoint, database name, and TLS certificate path to match the deployment environment.
 
-## Cost Considerations
+The .env.example file contains example configuration only. Its values are placeholders and must be replaced with the correct configuration when needed.
 
-AWS resources may incur charges while running, including EC2, the load balancer, RDS, CloudWatch, Secrets Manager, SNS, and VPC endpoints.
+Do not commit real passwords, secret values, access keys, private keys, or other credentials to GitHub.
 
-Actual costs depend on the AWS Region, resource configuration, usage, and time resources remain active. Review the AWS Billing and Cost Management console and the project budget before leaving resources running.
+9. Security Decisions
 
-## Project Status
+The project uses the following security measures:
 
-This repository documents the AWS capstone project and its application code. Updating files in GitHub does not automatically update the application running on EC2.
+* The application and database are placed in separate network layers.
+* Security groups restrict communication between the load balancer, application instances, and database.
+* Database credentials are stored in AWS Secrets Manager rather than directly in the application code.
+* The EC2 application uses an IAM role to access required AWS services.
+* The application connects to the database using TLS.
+* Application logs are delivered to CloudWatch Logs.
+* The GitHub repository does not contain real credentials or private keys.
 
-## Author
+10. Monitoring and Logging
 
-Vinushadevi Vairavan.
+Amazon CloudWatch is used to monitor the application infrastructure.
+
+The project includes a dashboard with metrics for:
+
+* EC2 CPU utilization
+* Application Load Balancer request count
+* RDS database connections
+* RDS CPU utilization
+
+The configured CloudWatch alarms include:
+
+* High EC2 CPU utilization
+* High RDS database connections
+* Application Load Balancer 5xx errors
+
+Amazon SNS is configured to send email notifications for the alarms.
+
+Application logs are delivered to the CloudWatch log group:
+
+/capstone/application
+
+11. Cost Estimate
+
+The project uses the AWS Mumbai Region (ap-south-1).
+
+The monthly cost estimate will account for the project’s actual resource configuration and expected usage, including EC2, the load balancer, RDS, VPC endpoints, CloudWatch, Secrets Manager, SNS, and S3 where applicable.
+
+The cost estimate and its assumptions will be documented in:
+
+docs/cost-estimate.md
+
+Estimated costs may differ from actual AWS charges depending on usage, data transfer, storage, and how long resources remain running. Actual charges should be checked in AWS Billing and Cost Management.
+
+12. Testing and Validation
+
+The following have been verified during the project:
+
+* The application opens through the Application Load Balancer.
+* The application health endpoint responds.
+* The student directory is connected to the database.
+* Application logs appear in CloudWatch Logs.
+* The CloudWatch dashboard and configured alarms are in place.
+* The SNS email subscription is confirmed.
+* The Auto Scaling Group is attached to the load balancer target group.
+* Healthy targets have been observed in the target group.
+
+A controlled scaling test was not performed. CloudFront deployment is not included in the completed project.
+
+Screenshots and other project evidence will be stored in:
+
+docs/screenshots/
+
+13. Known Limitations
+
+* A controlled Auto Scaling demonstration was not performed.
+* CloudFront deployment was not completed.
+* The cost estimate is being finalized and will be updated with the selected resource configuration and usage assumptions.
+* The application depends on the AWS resources and configuration described in this document.
+
+14. Application URL
+    
+http://capstone-web-alb-1135642774.ap-south-1.elb.amazonaws.com  
+
+16. Project Author
+
+Vinushadevi Vairavan
+
+This project was completed individually as part of the AWS Cloud Computing Internship Program.
