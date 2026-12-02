@@ -116,4 +116,4 @@ This repository documents the AWS capstone project and its application code. Upd
 
 ## Author
 
-Vinushadevi Vairavan
+Vinushadevi Vairavan.
