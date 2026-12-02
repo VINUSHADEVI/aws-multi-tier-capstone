@@ -1,7 +1,8 @@
-
 from flask import Flask, jsonify, render_template_string
 import pymysql
 import os
+import boto3
+import json
 import ssl
 
 app = Flask(__name__)
@@ -9,17 +10,25 @@ app = Flask(__name__)
 ctx = ssl.create_default_context(
     cafile="/home/ec2-user/global-bundle.pem"
 )
+def get_db_credentials():
+    client = boto3.client("secretsmanager", region_name="ap-south-1")
 
+    response = client.get_secret_value(
+        SecretId="arn:aws:secretsmanager:ap-south-1:443490487703:secret:capstone/database/credentials-3RgvuC"
+    )
+
+    return json.loads(response["SecretString"])
 def get_db():
+    credentials = get_db_credentials()
+
     return pymysql.connect(
         host="capstone-db.cz6aycyqcsdk.ap-south-1.rds.amazonaws.com",
-        user="admin",
-        password=os.environ["DB_PASSWORD"],
+        user=credentials["username"],
+        password=credentials["password"],
         database="capstone_app",
         port=3306,
         ssl=ctx
     )
-
 
 @app.route("/")
 def home():
@@ -247,3 +256,5 @@ def students():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=80)
+    
+[ec2-user@ip-10-0-11-94 ~]$
